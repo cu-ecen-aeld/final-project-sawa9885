@@ -1,11 +1,11 @@
-== commit: b3d3db8
+== commit: e0a5700
 == sha256
-484f550a3694eda999a84c2ba8cd62a0f7af46284e4b5776e094c4914519f55f  sdcard.img
+3c454e9a4e34c174fe4326888504561db44aa91bf1e0951cb8e65125db2143f8  sdcard.img
 == ls -l images
--rw-r--r-- 1 sammy sammy 134217728 Nov 20 15:32 images/boot.vfat
--rw-r--r-- 1 sammy sammy  67108864 Nov 20 15:32 images/data.ext4
-lrwxrwxrwx 1 sammy sammy        11 Nov 20 15:32 images/rootfs.ext4 -> rootfs.ext2
--rw-r--r-- 1 sammy sammy 478150656 Nov 20 15:32 images/sdcard.img
+-rw-r--r-- 1 sammy sammy 134217728 Nov 22 09:37 images/boot.vfat
+-rw-r--r-- 1 sammy sammy  67108864 Nov 22 09:37 images/data.ext4
+lrwxrwxrwx 1 sammy sammy        11 Nov 22 09:37 images/rootfs.ext4 -> rootfs.ext2
+-rw-r--r-- 1 sammy sammy 478150656 Nov 22 09:37 images/sdcard.img
 == fdisk -l sdcard.img
 Disk images/sdcard.img: 456 MiB, 478150656 bytes, 933888 sectors
 Units: sectors of 1 * 512 = 512 bytes
@@ -24,9 +24,9 @@ Filesystem state:         clean
 Block count:              65536
 Reserved block count:     0
 == data.ext4 root dir
-      2   40755 (2)      0      0    1024 20-Nov-2026 15:32 .
-      2   40755 (2)      0      0    1024 20-Nov-2026 15:32 ..
-     11   40700 (2)      0      0   12288 20-Nov-2026 15:32 lost+found
+      2   40755 (2)      0      0    1024 22-Nov-2026 09:37 .
+      2   40755 (2)      0      0    1024 22-Nov-2026 09:37 ..
+     11   40700 (2)      0      0   12288 22-Nov-2026 09:37 lost+found
 
 == rootfs: /etc/fstab
 # <file system>	<mount pt>	<type>	<options>	<dump>	<pass>
@@ -49,17 +49,17 @@ sysfs		/sys		sysfs	defaults	0	0
 == /etc/resolv.conf: Type: symlink Fast link dest: "../run/resolv.conf" 
 == /etc/wpa_supplicant.conf: not found 
 == rootfs: /data (must be empty)
-     92   40755 (2)      0      0    1024 20-Nov-2026 15:32 .
-      2   40755 (2)      0      0    1024 20-Nov-2026 15:32 ..
+     92   40755 (2)      0      0    1024 22-Nov-2026 09:37 .
+      2   40755 (2)      0      0    1024 22-Nov-2026 09:37 ..
 
 == rootfs: /usr/share/basicstation
-   3308   40755 (2)      0      0    1024 20-Nov-2026 15:31 .
-   3307   40755 (2)      0      0    1024 20-Nov-2026 14:55 ..
-   3309  100644 (1)      0      0    4351 20-Nov-2026 15:31 station.conf
-   3310  100644 (1)      0      0       6 20-Nov-2026 15:31 version.txt
+   3323   40755 (2)      0      0    1024 22-Nov-2026 09:37 .
+   3322   40755 (2)      0      0    1024 21-Nov-2026 00:02 ..
+   3324  100644 (1)      0      0    4351 22-Nov-2026 09:37 station.conf
+   3325  100644 (1)      0      0       6 22-Nov-2026 09:37 version.txt
 
 == rootfs: init scripts
-S00datafs S01seedrng S01syslogd S02klogd S02sysctl S10udevd S11modules S35provision S40network S41ifplugd S41wifi S45gateway-provision S49chronyd S50crond S50dropbear S90boot-report S99gwmon 
+S00datafs S01seedrng S01syslogd S02klogd S02sysctl S10udevd S11modules S35provision S40network S41ifplugd S41wifi S45gateway-provision S49chronyd S50crond S50dropbear S90boot-report S99gwmon S99tunnel 
 == rootfs: e2fsck, mke2fs, blkid
 /sbin/e2fsck: Type: regular Mode:  0755 
 /sbin/mke2fs: Type: regular Mode:  0755 
@@ -69,7 +69,7 @@ S00datafs S01seedrng S01syslogd S02klogd S02sysctl S10udevd S11modules S35provis
 driftfile /data/chrony/drift
 SEEDRNG_ARGS="-d /data/seedrng"
 == rootfs e2fsck -fn
-rootfs: 3477/65536 files (0.7% non-contiguous), 89286/262144 blocks
+rootfs: 3492/65536 files (0.7% non-contiguous), 92833/262144 blocks
 == data e2fsck -fn
 data: 12/16384 files (0.0% non-contiguous), 9545/65536 blocks
 == cmdline.txt

@@ -69,9 +69,9 @@ The root filesystem gets no `fsck`: it is never mounted read-write, so a power c
 
 ## Build and image checks
 
-Built on 2026-11-20 from commit `b3d3db8` in a fresh clone of the branch under WSL (`~/aesd/issue14-tree`), with the repo's own `./build.sh` and nothing else: no `.config`, no manual step. The only shortcut was sharing the download directory (`buildroot/dl` is a symlink to the main tree's). 34.5 minutes, under the shared build lock. Log excerpt: [logs/issue14-build.log](logs/issue14-build.log).
+The image under test is `main` at `1db501d` (issues #9, #13, #15, #16 merged) plus this issue, built from commit `e0a5700` in a fresh clone under WSL (`~/aesd/issue14-main-tree`) with the repo's own `./build.sh` and nothing else: no `.config`, no manual step. The only shortcut was sharing the download directory (`buildroot/dl` is a symlink to the main tree's). Exit 0. Log excerpt: [logs/issue14-build.log](logs/issue14-build.log).
 
-`sdcard.img`, 456 MiB, SHA-256 `484f550a3694eda999a84c2ba8cd62a0f7af46284e4b5776e094c4914519f55f`.
+`sdcard.img`, 456 MiB, SHA-256 `3c454e9a4e34c174fe4326888504561db44aa91bf1e0951cb8e65125db2143f8`; Windows copy `C:\devesd\images\issue14-main-sdcard.img`, same hash. The branch after `e0a5700` differs from the image only in the session link replacing a placeholder in one comment line of 10 files, and in docs and the test script; `main` moved to `de802e8` with docs only.
 
 Checked offline with the build's own `fdisk`, `debugfs`, `dumpe2fs`, `e2fsck -n` and `mtools` (no root, nothing mounted): [logs/issue14-image-check.log](logs/issue14-image-check.log).
 
@@ -82,7 +82,7 @@ Checked offline with the build's own `fdisk`, `debugfs`, `dumpe2fs`, `e2fsck -n`
 | `/etc/fstab` | `/dev/root / ext4 ro,noauto`, `/boot vfat ro,noatime`, `/data ext4 noauto,noatime`, tmpfs on `/tmp` and `/run` |
 | `/etc/inittab` | `#::sysinit:/bin/mount -o remount,rw /` (commented out by Buildroot) |
 | Kernel | `cmdline.txt` has neither `ro` nor `rw`; the kernel's default is read-only (`root_mountflags = MS_RDONLY \| MS_SILENT`) |
-| Symlinks | `/etc/station`, `/etc/gateway-provision`, `/etc/dropbear` → `../data/...`; `/var/log` → `../tmp`; `/var/run` → `../run`; `/etc/resolv.conf` → `../run/resolv.conf`; no `/etc/wpa_supplicant.conf` |
+| Symlinks | `/etc/station`, `/etc/gateway-provision`, `/etc/dropbear`, `/etc/gwmon-health`, `/etc/aws-iot-device-client` → `../data/...`; `/var/log` → `../tmp`; `/var/run` → `../run`; `/etc/resolv.conf` → `../run/resolv.conf`; no `/etc/wpa_supplicant.conf` |
 | `/data` in the rootfs | empty mount point |
 | `/usr/share/basicstation` | `station.conf`, `version.txt` |
 | Tools | `/sbin/e2fsck`, `/sbin/mke2fs`, `blkid`, `/usr/sbin/boot-report` (0755) |
@@ -106,7 +106,7 @@ Power the Pi down, put the spare card in the PC, and in an elevated PowerShell:
 & C:\dev\aesd\images\flash-issue14.ps1
 ```
 
-It lists the disks, and `flash-gateway.ps1` asks before it erases the one it names (disk 2 by default; `-DiskNumber <n>` otherwise): answer only if it is the spare card. The image is `C:\dev\aesd\images\issue14-main-sdcard.img`, `main` plus this issue (IMAGE_PATH). After the write, `copy-boot-files.ps1` (from the issue #9 session) puts the `health.*` and `tunnel.*` files on the boot partition next to the new provisioning secret, and prints only names and sizes. Card back in the Pi, power on.
+It lists the disks, and `flash-gateway.ps1` asks before it erases the one it names (disk 2 by default; `-DiskNumber <n>` otherwise): answer only if it is the spare card. The image is `C:\dev\aesd\images\issue14-main-sdcard.img`, `main` (`1db501d`) plus this issue (`e0a5700`), SHA-256 `3c454e9a4e34c174fe4326888504561db44aa91bf1e0951cb8e65125db2143f8`. After the write, `copy-boot-files.ps1` (from the issue #9 session) puts the `health.*` and `tunnel.*` files on the boot partition next to the new provisioning secret, and prints only names and sizes. Card back in the Pi, power on.
 
 This is the normal zero-touch flash, so the first boot also tests box 3: `S35provision` moves the secret and the `health.*` and `tunnel.*` files from the read-only `/boot` to `/data`, and `gateway-provision` writes Station's credentials there. For a registered EUI the provisioning function makes a new certificate and revokes the old one (issue #10), so the certificate of the card's previous flash stops working; that is the same card.
 
