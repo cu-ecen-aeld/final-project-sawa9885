@@ -1,0 +1,51 @@
+From bf2bec4878ca470010ca180e31c411dd353afb9b Mon Sep 17 00:00:00 2001
+From: Samuel Walker <sam@example.com>
+Date: Mon, 30 Nov 2026 21:46:30 -0700
+Subject: [PATCH] board/raspberrypi: set the FAT hidden sectors of the boot
+ partition
+
+On a Raspberry Pi 5 Model B Rev 1.1 with the bootloader EEPROM of
+2026-05-11, a card laid out by board/raspberrypi/genimage.cfg.in, as
+raspberrypi5_defconfig does, never starts Linux: the root filesystem
+is never mounted, and the status LED repeats a slow green, red
+pattern.
+
+genimage builds boot.vfat as a separate file, so mkfs.fat cannot know
+where the partition will start and writes 0 into the "hidden sectors"
+field of the FAT boot sector. The boot partition actually starts at
+sector 1. The Pi 5 bootloader relies on that field: a card that boots
+with its boot partition at sector 16384 stops booting when only this
+field is changed from 16384 to 0.
+
+Place the boot partition at 1 MiB and pass the matching value to
+mkfs.fat with -h, so the field matches the partition table.
+
+Signed-off-by: Samuel Walker <sam@example.com>
+---
+ board/raspberrypi/genimage.cfg.in | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/board/raspberrypi/genimage.cfg.in b/board/raspberrypi/genimage.cfg.in
+index fd38b86a0c..118b635099 100644
+--- a/board/raspberrypi/genimage.cfg.in
++++ b/board/raspberrypi/genimage.cfg.in
+@@ -1,5 +1,8 @@
+ image boot.vfat {
+ 	vfat {
++		# genimage builds this filesystem on its own, so mkfs.fat cannot know
++		# where the partition starts. -h records it: 1M = 2048 sectors.
++		extraargs = "-h 2048"
+ 		files = {
+ #BOOT_FILES#
+ 		}
+@@ -15,6 +18,7 @@ image sdcard.img {
+ 	partition boot {
+ 		partition-type = 0xC
+ 		bootable = "true"
++		offset = 1M
+ 		image = "boot.vfat"
+ 	}
+ 
+-- 
+2.43.0
+
