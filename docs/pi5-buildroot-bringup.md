@@ -5,6 +5,32 @@ Issue #16. Buildroot's stock `raspberrypi5_defconfig` did not start Linux on our
 <!-- This file was partially generated using Claude Code using the chat session at:
      Link to chat session (issue #16): https://claude.ai/code/cshk_01CSAPnxDBboMaxHaJjdAn7c8T4sFdVoroq8wMccpHTtHo -->
 
+## Correction, 2026-12-02: the cause is a missing overlay
+
+**The conclusion below this section (the FAT "hidden sectors" field) is wrong.** A retest on 2026-12-02 on the same board, with one change per card, showed that the board boots if and only if `overlays/bcm2712d0.dtbo` is on the boot partition. The card layout, the hidden-sectors field and `bcm2712-d-rpi-5-b.dtb` made no difference.
+
+**What to change in the stock defconfig:** set `BR2_PACKAGE_RPI_FIRMWARE_INSTALL_DTB_OVERLAYS=y`. Nothing else is needed to boot. Buildroot [issue #59](https://gitlab.com/buildroot.org/buildroot/-/issues/59) (open since October 2024) reports the same failure on D0 boards, and a comment there gives the same one-line change.
+
+Each image was repacked from the issue #9 clean build with `scripts/pi5-bringup/stock-layout-image.sh`, written to a second card, booted for about 2 minutes and read back on the PC. "Booted" means the root filesystem's ext4 mount count went from 0 to 1 and the first-boot scripts ran.
+
+| Round | Card layout | Boot files | Booted |
+|---|---|---|---|
+| 1 | stock, hidden sectors = 2048 at 1 MiB | no overlays | no |
+| A | 1 MiB, FAT32 128 MB, hidden = 2048 | no overlays | no |
+| C | 8 MiB, FAT32 128 MB, hidden = 16384 | no overlays | no (run under 90 s) |
+| D | this repo's layout | no overlays | no |
+| G | stock, hidden sectors set | all overlays | yes |
+| H | stock, unchanged (sector 1, hidden = 0) | all overlays | yes |
+| J | stock, unchanged | no overlays | no |
+| K | stock, unchanged | all overlays, no `bcm2712-d-rpi-5-b.dtb` | yes |
+| N | stock, unchanged | only `overlay_map.dtb` and `bcm2712d0.dtbo` | yes |
+| L | stock, unchanged | only `overlay_map.dtb` | no |
+| M | stock, unchanged | no overlays, `config.txt` without the `dtparam` lines | no |
+
+Not done yet: a full build of the stock defconfig with only that one line changed (the images above were repacked, not rebuilt). Not explained yet: why step 3 of the 2026-11-21 record booted with `overlays/` renamed away, and why step 5 did not boot.
+
+The rest of this guide is the 2026-11-21 record, kept as it was written.
+
 **Our board and versions**
 
 | | |
