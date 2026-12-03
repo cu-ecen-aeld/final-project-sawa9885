@@ -27,7 +27,7 @@ Each image was repacked from the issue #9 clean build with `scripts/pi5-bringup/
 | L | stock, unchanged | only `overlay_map.dtb` | no |
 | M | stock, unchanged | no overlays, `config.txt` without the `dtparam` lines | no |
 
-Not done yet: a full build of the stock defconfig with only that one line changed (the images above were repacked, not rebuilt). Not explained yet: why step 3 of the 2026-11-21 record booted with `overlays/` renamed away, and why step 5 did not boot.
+The same evening I built the stock `raspberrypi5_defconfig` from scratch with only that one line changed (round S). Its boot partition has `overlays/` with `bcm2712d0.dtbo` (362 files, under 1 MB, 7.6 MB still free), and the image booted on the board: mount count 0 to 1. Not explained yet: why step 3 of the 2026-11-21 record booted with `overlays/` renamed away, and why step 5 did not boot.
 
 The rest of this guide is the 2026-11-21 record, kept as it was written.
 
