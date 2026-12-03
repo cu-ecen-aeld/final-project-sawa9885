@@ -9,7 +9,7 @@ Issue #16. Buildroot's stock `raspberrypi5_defconfig` did not start Linux on our
 
 **The conclusion below this section (the FAT "hidden sectors" field) is wrong.** A retest on 2026-12-02 on the same board, with one change per card, showed that the board boots if and only if `overlays/bcm2712d0.dtbo` is on the boot partition. The card layout, the hidden-sectors field and `bcm2712-d-rpi-5-b.dtb` made no difference.
 
-**What to change in the stock defconfig:** set `BR2_PACKAGE_RPI_FIRMWARE_INSTALL_DTB_OVERLAYS=y`. Nothing else is needed to boot. Buildroot [issue #59](https://gitlab.com/buildroot.org/buildroot/-/issues/59) (open since October 2024) reports the same failure on D0 boards, and a comment there gives the same one-line change.
+**What to change in the stock defconfig:** set `BR2_PACKAGE_RPI_FIRMWARE_INSTALL_DTB_OVERLAYS=y`. Nothing else is needed to boot. Buildroot [issue #59](https://gitlab.com/buildroot.org/buildroot/-/issues/59) (open since October 2024) reports the same failure on D0 boards, and a comment there gives the same one-line change. Nobody had sent it to the mailing list, which is the only way Buildroot takes patches, so I did on 2026-12-02: [[PATCH RESEND] configs/raspberrypi5: install the DTB overlays](https://lists.buildroot.org/pipermail/buildroot/2026-December/817808.html). It is not reviewed or merged yet.
 
 Each image was repacked from the issue #9 clean build with `scripts/pi5-bringup/stock-layout-image.sh`, written to a second card, booted for about 2 minutes and read back on the PC. "Booted" means the root filesystem's ext4 mount count went from 0 to 1 and the first-boot scripts ran.
 
